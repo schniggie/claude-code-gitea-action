@@ -43,7 +43,6 @@ inputs:
     default: ""
   allowed_bots:
     description: "Comma-separated list of allowed bot usernames, or '*' to allow all bots. Empty string (default) allows no bots."
-
     required: false
     default: ""
   disallowed_tools:
@@ -112,7 +111,6 @@ inputs:
     description: "Whether to use Node.js dependency caching (set to true only for Node.js projects with lock files)"
   use_foundry:
     description: "Use Microsoft Foundry with OIDC authentication instead of direct Anthropic API"
-
     required: false
     default: "false"
 
@@ -133,7 +131,6 @@ inputs:
     required: false
     default: "claude@anthropic.com"
 
-    default: "false"
   ssh_signing_key:
     description: "SSH private key for signing commits. When provided, git will be configured to use SSH signing. Takes precedence over use_commit_signing."
     required: false
