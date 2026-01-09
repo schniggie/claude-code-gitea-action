@@ -16,6 +16,7 @@ describe("generatePrompt", () => {
       body: "This is a test PR",
       author: { login: "testuser" },
       state: "OPEN",
+      labels: { nodes: [] },
       createdAt: "2023-01-01T00:00:00Z",
       additions: 15,
       deletions: 5,
@@ -293,6 +294,91 @@ describe("generatePrompt", () => {
   });
 
   test("should include trigger username when provided", () => {
+  test("should use override_prompt when provided", async () => {
+    const envVars: PreparedContext = {
+      repository: "owner/repo",
+      claudeCommentId: "12345",
+      triggerPhrase: "@claude",
+      prompt: "Simple prompt for reviewing PR",
+      eventData: {
+        eventName: "pull_request",
+        eventAction: "opened",
+        isPR: true,
+        prNumber: "123",
+      },
+    };
+    const prompt = await generatePrompt(
+      envVars,
+      mockGitHubData,
+      false,
+      mockAgentMode,
+    );
+    // Agent mode: Prompt is passed through as-is
+    expect(prompt).toBe("Simple prompt for reviewing PR");
+    expect(prompt).not.toContain("You are Claude, an AI assistant");
+  });
+  test("should pass through prompt without variable substitution", async () => {
+      repository: "test/repo",
+      triggerUsername: "john-doe",
+      prompt: `Repository: $REPOSITORY
+      PR: $PR_NUMBER
+      Title: $PR_TITLE
+      Body: $PR_BODY
+      Comments: $PR_COMMENTS
+      Review Comments: $REVIEW_COMMENTS
+      Changed Files: $CHANGED_FILES
+      Trigger Comment: $TRIGGER_COMMENT
+      Username: $TRIGGER_USERNAME
+      Branch: $BRANCH_NAME
+      Base: $BASE_BRANCH
+      Event: $EVENT_TYPE
+      Is PR: $IS_PR`,
+        eventName: "pull_request_review_comment",
+        prNumber: "456",
+        commentBody: "Please review this code",
+        claudeBranch: "feature-branch",
+        baseBranch: "main",
+    // v1.0: Variables are NOT substituted - prompt is passed as-is to Claude Code
+    expect(prompt).toContain("Repository: $REPOSITORY");
+    expect(prompt).toContain("PR: $PR_NUMBER");
+    expect(prompt).toContain("Title: $PR_TITLE");
+    expect(prompt).toContain("Body: $PR_BODY");
+    expect(prompt).toContain("Branch: $BRANCH_NAME");
+    expect(prompt).toContain("Base: $BASE_BRANCH");
+    expect(prompt).toContain("Username: $TRIGGER_USERNAME");
+    expect(prompt).toContain("Comment: $TRIGGER_COMMENT");
+  test("should handle override_prompt for issues", async () => {
+      prompt: "Review issue and provide feedback",
+        eventName: "issues",
+        isPR: false,
+        issueNumber: "789",
+        claudeBranch: "claude/issue-789-20240101-1200",
+    const issueGitHubData = {
+      ...mockGitHubData,
+      contextData: {
+        title: "Bug: Login form broken",
+        body: "The login form is not working",
+        author: { login: "testuser" },
+        state: "OPEN",
+        labels: { nodes: [] },
+        createdAt: "2023-01-01T00:00:00Z",
+        comments: {
+          nodes: [],
+        },
+      issueGitHubData,
+    expect(prompt).toBe("Review issue and provide feedback");
+  test("should handle prompt without substitution", async () => {
+      prompt: "PR: $PR_NUMBER, Issue: $ISSUE_NUMBER, Comment: $TRIGGER_COMMENT",
+    // Agent mode: No substitution - passed as-is
+    expect(prompt).toBe(
+      "PR: $PR_NUMBER, Issue: $ISSUE_NUMBER, Comment: $TRIGGER_COMMENT",
+  test("should not substitute variables when override_prompt is not provided", async () => {
+        issueNumber: "123",
+        claudeBranch: "claude/issue-123-20240101-1200",
+      mockTagMode,
+    expect(prompt).toContain("You are Claude, an AI assistant");
+    expect(prompt).toContain("<event_type>ISSUE_CREATED</event_type>");
+  test("should include trigger username when provided", async () => {
     const envVars: PreparedContext = {
       repository: "owner/repo",
       claudeCommentId: "12345",

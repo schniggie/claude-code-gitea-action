@@ -54,6 +54,60 @@ describe("checkWritePermissions", () => {
   test("returns true immediately in Gitea environments", async () => {
     const client = { api: { getBaseUrl: () => "https://gitea.example.com/api/v1" } } as any;
     const result = await checkWritePermissions(client, baseContext);
+  const createMockOctokit = (permission: string) => {
+    return {
+      repos: {
+        getCollaboratorPermissionLevel: async () => ({
+          data: { permission },
+        }),
+      },
+    } as any;
+  };
+  const createContext = (): ParsedGitHubContext => ({
+    runId: "1234567890",
+    eventName: "issue_comment",
+    eventAction: "created",
+    repository: {
+      full_name: "test-owner/test-repo",
+      owner: "test-owner",
+      repo: "test-repo",
+    },
+    actor: "test-user",
+    payload: {
+      action: "created",
+      issue: {
+        number: 1,
+        title: "Test Issue",
+        body: "Test body",
+        user: { login: "test-user" },
+      comment: {
+        id: 123,
+        body: "@claude test",
+        html_url:
+          "https://github.com/test-owner/test-repo/issues/1#issuecomment-123",
+    } as any,
+    entityNumber: 1,
+    isPR: false,
+    inputs: {
+      prompt: "",
+      triggerPhrase: "@claude",
+      assigneeTrigger: "",
+      labelTrigger: "",
+      branchPrefix: "claude/",
+      useStickyComment: false,
+      useCommitSigning: false,
+      sshSigningKey: "",
+      botId: String(CLAUDE_APP_BOT_ID),
+      botName: CLAUDE_BOT_LOGIN,
+      allowedBots: "",
+      allowedNonWriteUsers: "",
+      trackProgress: false,
+      includeFixLinks: true,
+  });
+  test("should return true for admin permissions", async () => {
+    const mockOctokit = createMockOctokit("admin");
+    const context = createContext();
+    const result = await checkWritePermissions(mockOctokit, context);
 
     expect(result).toBe(true);
     expect(infoSpy).toHaveBeenCalledWith(

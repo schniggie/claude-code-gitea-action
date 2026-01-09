@@ -4,6 +4,48 @@ import { prepareMcpConfig } from "../src/mcp/install-mcp-server";
 const originalEnv = { ...process.env };
 
 describe("prepareMcpConfig", () => {
+  let consoleInfoSpy: any;
+  let consoleWarningSpy: any;
+  let setFailedSpy: any;
+  let processExitSpy: any;
+  // Create a mock context for tests
+  const mockContext: ParsedGitHubContext = {
+    runId: "test-run-id",
+    eventName: "issue_comment",
+    eventAction: "created",
+    repository: {
+      owner: "test-owner",
+      repo: "test-repo",
+      full_name: "test-owner/test-repo",
+    },
+    actor: "test-actor",
+    payload: {} as any,
+    entityNumber: 123,
+    isPR: false,
+    inputs: {
+      prompt: "",
+      triggerPhrase: "@claude",
+      assigneeTrigger: "",
+      labelTrigger: "",
+      branchPrefix: "",
+      useStickyComment: false,
+      useCommitSigning: false,
+      sshSigningKey: "",
+      botId: String(CLAUDE_APP_BOT_ID),
+      botName: CLAUDE_BOT_LOGIN,
+      allowedBots: "",
+      allowedNonWriteUsers: "",
+      trackProgress: false,
+      includeFixLinks: true,
+  };
+  const mockPRContext: ParsedGitHubContext = {
+    ...mockContext,
+    eventName: "pull_request",
+    isPR: true,
+    entityNumber: 456,
+  const mockContextWithSigning: ParsedGitHubContext = {
+      ...mockContext.inputs,
+      useCommitSigning: true,
   beforeEach(() => {
     process.env.GITHUB_ACTION_PATH = "/action/path";
     process.env.GITHUB_WORKSPACE = "/workspace";

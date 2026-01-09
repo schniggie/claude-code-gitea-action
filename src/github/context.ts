@@ -20,6 +20,28 @@ export type ParsedGitHubContext = {
     full_name: string;
   };
   actor: string;
+  inputs: {
+    prompt: string;
+    triggerPhrase: string;
+    assigneeTrigger: string;
+    labelTrigger: string;
+    baseBranch?: string;
+    branchPrefix: string;
+    branchNameTemplate?: string;
+    useStickyComment: boolean;
+    useCommitSigning: boolean;
+    sshSigningKey: string;
+    botId: string;
+    botName: string;
+    allowedBots: string;
+    allowedNonWriteUsers: string;
+    trackProgress: boolean;
+    includeFixLinks: boolean;
+  };
+};
+// Context for entity-based events (issues, PRs, comments)
+export type ParsedGitHubContext = BaseContext & {
+  eventName: EntityEventName;
   payload:
     | IssuesEvent
     | IssueCommentEvent
@@ -76,11 +98,19 @@ export function parseGitHubContext(): ParsedGitHubContext {
       overridePrompt: process.env.OVERRIDE_PROMPT ?? "",
       baseBranch: process.env.BASE_BRANCH,
       branchPrefix: process.env.BRANCH_PREFIX ?? "claude/",
+      branchNameTemplate: process.env.BRANCH_NAME_TEMPLATE,
       useStickyComment: process.env.USE_STICKY_COMMENT === "true",
       additionalPermissions: parseAdditionalPermissions(
         process.env.ADDITIONAL_PERMISSIONS ?? "",
       ),
       useCommitSigning: process.env.USE_COMMIT_SIGNING === "true",
+      sshSigningKey: process.env.SSH_SIGNING_KEY || "",
+      botId: process.env.BOT_ID ?? String(CLAUDE_APP_BOT_ID),
+      botName: process.env.BOT_NAME ?? CLAUDE_BOT_LOGIN,
+      allowedBots: process.env.ALLOWED_BOTS ?? "",
+      allowedNonWriteUsers: process.env.ALLOWED_NON_WRITE_USERS ?? "",
+      trackProgress: process.env.TRACK_PROGRESS === "true",
+      includeFixLinks: process.env.INCLUDE_FIX_LINKS === "true",
     },
   };
 
