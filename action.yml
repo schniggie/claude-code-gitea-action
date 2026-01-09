@@ -100,10 +100,6 @@ inputs:
   gitea_token:
     description: "Gitea token with repo and pull request permissions (defaults to GITHUB_TOKEN)"
     required: false
-  path_to_claude_code_executable:
-    description: "Path to a custom Claude Code executable to use instead of installing"
-    required: false
-    default: ""
   use_bedrock:
     description: "Use Amazon Bedrock with OIDC authentication instead of direct Anthropic API"
     required: false
